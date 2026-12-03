@@ -84,6 +84,15 @@ class EmailOnlyTests(unittest.TestCase):
         self.assertEqual(self.client.post('/auth/otp/start',data=values).status_code,400)
         values.update(channel='email',purpose='reset')
         self.assertEqual(self.client.post('/auth/otp/start',data=values).status_code,400)
+    def test_browser_origin_and_referrer_policy(self):
+        page = self.client.get('/login')
+        self.assertEqual(page.headers['referrer-policy'], 'same-origin')
+        values = {'csrf': hidden(page, 'csrf'), 'channel': 'email', 'purpose': 'login', 'destination': 'buyer@example.com'}
+        for origin in ('null', 'http://evil.example'):
+            response = self.client.post('/auth/otp/start', data=values, headers={'Origin': origin})
+            self.assertEqual(response.status_code, 403)
+        response = self.client.post('/auth/otp/start', data=values, headers={'Origin': 'http://localhost'})
+        self.assertEqual(response.status_code, 200)
     def test_customer_enquiries_isolated_and_admin_can_review(self):
         a=self.send(self.client);self.verify(self.client,a)
         dashboard=self.client.get('/dashboard')
