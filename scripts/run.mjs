@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loadSettings } from './settings.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 process.chdir(root);
@@ -12,23 +13,8 @@ if (!['dev', 'setup-admin', 'test'].includes(command)) {
   process.exit(1);
 }
 
-// Only these non-secret public configuration fields are read from .env. Existing
-// environment variables take precedence. Never parse .env as executable shell.
-const allowedKeys = new Set(['ELARIS_EMAIL_OTP_PROVIDER', 'SUPABASE_URL', 'SUPABASE_PUBLISHABLE_KEY']);
-if (existsSync(join(root, '.env'))) {
-  for (const [index, source] of readFileSync(join(root, '.env'), 'utf8').split(/\r?\n/).entries()) {
-    const line = source.trim();
-    if (!line || line.startsWith('#')) continue;
-    const match = line.match(/^([A-Z][A-Z0-9_]*)\s*=\s*(.*)$/);
-    if (!match || !allowedKeys.has(match[1])) {
-      console.error(`Invalid or unsupported .env entry on line ${index + 1}. See .env.example.`);
-      process.exit(1);
-    }
-    let value = match[2].trim();
-    if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) value = value.slice(1, -1);
-    if (value && process.env[match[1]] === undefined) process.env[match[1]] = value;
-  }
-}
+// Existing process environment wins; .env.local overrides .env.
+Object.assign(process.env, loadSettings(root, process.env));
 
 const windows = process.platform === 'win32';
 const venv = join(root, '.venv');
@@ -64,12 +50,13 @@ if (!existsSync(marker) || readFileSync(marker, 'utf8').trim() !== digest || che
   writeFileSync(marker, digest + '\n');
 }
 if (command === 'test') {
+  runSync(process.execPath, ['--test', 'tests/settings.test.mjs']);
   runSync(python, ['-m', 'unittest', 'discover', '-s', 'tests', '-v']);
 } else if (command === 'setup-admin') {
   runSync(python, ['create_admin.py']);
 } else {
   if (!process.env.SUPABASE_URL || !process.env.SUPABASE_PUBLISHABLE_KEY) {
-    console.log('Note: No Supabase URL/key found in .env or environment. Email sign-in needs configuration in .env or via SETUP_OTP.bat.');
+    console.log('Note: No Supabase URL/key found in .env.local, .env or the environment. See README.md for email sign-in setup.');
   }
   console.log('Starting ELARIS at http://127.0.0.1:8000/ (Ctrl+C to stop).');
   const child = spawn(python, ['-m', 'uvicorn', 'app:app', '--host', '127.0.0.1', '--port', '8000', '--reload'], {

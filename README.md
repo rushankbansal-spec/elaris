@@ -12,13 +12,14 @@ must both be available in your VS Code terminal.
 
 ## 2. Open the project
 
-Extract the project ZIP, then in VS Code choose **File → Open Folder** and
-select the folder containing `package.json`. Open **Terminal → New Terminal**.
+Clone the GitHub repository (or extract the project ZIP). In VS Code choose
+**File → Open Folder** and select the folder containing `package.json`.
+Open **Terminal → New Terminal**.
 
 ## 3. Add your Supabase details
 
-Copy `.env.example` to a new file called `.env` in the same folder. Open `.env`
-in VS Code and fill in:
+Copy `.env.example` to a new file called `.env.local` in the same folder (or
+keep your existing `.env.local`). Open it in VS Code and fill in:
 
 ```text
 ELARIS_EMAIL_OTP_PROVIDER=supabase
@@ -30,7 +31,12 @@ Get the actual URL and **publishable key** from your Supabase project's
 **Connect** panel. Use a publishable key (`sb_publishable_...`) or legacy anon
 key only. **Never put a Supabase secret/service_role key, Brevo SMTP key,
 database password or one-time code in this file or a Git repository.**
-`.env` and `instance/` are ignored by Git. Restart the dev server after changes.
+`.env.local`, `.env` and `instance/` are ignored by Git. Restart the dev server
+after changes. The launcher also recognizes `SUPABASE_ANON_KEY` and the common
+`VITE_` and `NEXT_PUBLIC_` forms of the URL and public key. `.env.local`
+overrides `.env`; existing terminal environment variables take priority. When
+both Supabase settings are present, Supabase is selected automatically unless
+another `ELARIS_EMAIL_OTP_PROVIDER` is explicitly configured.
 
 If you previously used `SETUP_OTP.bat`, its settings in `instance/` continue to
 work when the environment variables are not set. Back up your existing
@@ -68,7 +74,7 @@ npm run setup-admin
 ```
 
 Customers and the admin sign in using email codes; they don't create a website
-password. After configuring SMTP, `.env` and the templates, test with an email
+password. After configuring SMTP, `.env.local` and the templates, test with an email
 you can access. Email delivery has not yet been verified with your project.
 
 ## Other commands
