@@ -56,6 +56,15 @@ from `requirements.txt`. That first run needs internet access and may take a few
 minutes. There are no required npm packages. Leave the terminal running and open
 **http://127.0.0.1:8000/**. Use **Ctrl+C** in the terminal to stop it.
 
+If Windows cannot open port 8000, choose another port in PowerShell before starting:
+
+```powershell
+$env:ELARIS_PORT = '8010'
+npm run dev
+```
+
+Then open **http://127.0.0.1:8010/**. The setting lasts for that terminal session.
+
 You can view the site without Supabase settings, but email-code sign-in will be
 unavailable until Supabase and email delivery are configured and tested.
 

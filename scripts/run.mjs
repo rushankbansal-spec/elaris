@@ -55,11 +55,16 @@ if (command === 'test') {
 } else if (command === 'setup-admin') {
   runSync(python, ['create_admin.py']);
 } else {
+  const port = process.env.ELARIS_PORT || '8000';
+  if (!/^\d+$/.test(port) || Number(port) < 1 || Number(port) > 65535) {
+    console.error('ELARIS_PORT must be a number between 1 and 65535.');
+    process.exit(1);
+  }
   if (!process.env.SUPABASE_URL || !process.env.SUPABASE_PUBLISHABLE_KEY) {
     console.log('Note: No Supabase URL/key found in .env.local, .env or the environment. See README.md for email sign-in setup.');
   }
-  console.log('Starting ELARIS at http://127.0.0.1:8000/ (Ctrl+C to stop).');
-  const child = spawn(python, ['-m', 'uvicorn', 'app:app', '--host', '127.0.0.1', '--port', '8000', '--reload'], {
+  console.log(`Starting ELARIS at http://127.0.0.1:${port}/ (Ctrl+C to stop).`);
+  const child = spawn(python, ['-m', 'uvicorn', 'app:app', '--host', '127.0.0.1', '--port', port, '--reload'], {
     cwd: root, stdio: 'inherit', env: process.env,
   });
   child.on('error', (error) => { console.error(`Could not start the server: ${error.message}`); process.exitCode = 1; });
