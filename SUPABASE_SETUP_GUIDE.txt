@@ -1,0 +1,54 @@
+ELARIS — SET UP EMAIL-ONLY SIGN-IN WITH SUPABASE AND BREVO
+
+Customers and admin users enter only an email address and an email code. Brevo's
+SMTP key is a private service credential used by Supabase to send messages. It
+is not a website user's password. Never post it, your Supabase secret key, a
+service_role key, a database password, or a one-time code in chat or screenshots.
+
+1. IN BREVO
+- Sign in to Brevo and make sure transactional email sending is enabled.
+- Under Settings > SMTP & API > SMTP, find your SMTP login. Generate an SMTP key
+  if needed and save it securely. Use an email address verified as a sender.
+
+2. IN SUPABASE: CONNECT BREVO
+- Open your Supabase project > Authentication > Emails > SMTP Settings.
+- Enable custom SMTP. Enter the sender email verified in Brevo and sender name
+  ELARIS. Host: smtp-relay.brevo.com. Port: 587. Username: Brevo SMTP login.
+  Password: Brevo SMTP key. Save. It is an email service credential, not a
+  password requested from a customer.
+- Custom SMTP is needed to edit templates in new Free projects and for delivery
+  to customers outside the Supabase project team. Provider quotas may apply.
+
+3. IN SUPABASE: SET EMAIL CODE TEMPLATES
+- Enable Email sign-in and confirmation in Authentication > Sign In / Providers.
+- Under Authentication > Email Templates, edit BOTH Confirm sign up AND
+  Magic link or OTP. Replace each message body with the following, then save:
+
+  <h2>Your ELARIS verification code</h2>
+  <p>Enter this code on the ELARIS website:</p>
+  <h1>{{ .Token }}</h1>
+  <p>If you did not request this code, you can ignore this email.</p>
+
+Remove the default verification links from those templates. ELARIS expects a
+numeric code. ELARIS challenges expire after 10 minutes, even if the Supabase
+setting is longer; shorter Supabase settings also apply. Supabase applies its
+own rate limits. CAPTCHA-protected Supabase Auth requires additional work; this
+integration does not send a CAPTCHA token.
+
+4. CONNECT THE FULL WEBSITE
+- In Supabase, open the project Connect panel and copy the Project URL and
+  publishable key (or legacy anon key). The URL looks like
+  https://your-project.supabase.co. Do not use a service_role/secret key.
+- Run SETUP_OTP.bat from the extracted website folder, choose option 4 and enter
+  the URL and publishable key. Restart START_ELARIS.bat afterward.
+- Open http://127.0.0.1:8000/ and test a customer signup and an admin sign-in
+  with email addresses you control. Use SETUP_ADMIN.bat first if no admin exists.
+
+The account data and enquiry messages remain in local SQLite. Supabase stores its
+own auth identity for email verification. No website user password is created.
+The HTML preview alone cannot send or verify codes; the full server must be run.
+
+MORE HELP
+https://supabase.com/docs/guides/auth/auth-email-passwordless
+https://supabase.com/docs/guides/auth/auth-smtp
+https://help.brevo.com/hc/en-us/articles/7924908994450-Send-transactional-emails-using-Brevo-SMTP

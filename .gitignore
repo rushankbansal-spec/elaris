@@ -1,0 +1,10 @@
+# Runtime data may contain customer information and credentials.
+instance/
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.py[cod]
+node_modules/
+.DS_Store

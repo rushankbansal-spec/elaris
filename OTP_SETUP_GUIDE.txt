@@ -1,0 +1,15 @@
+ELARIS EMAIL-CODE SETUP
+
+The website uses email codes only for customers and administrators. Follow
+SUPABASE_SETUP_GUIDE.txt to configure Supabase Auth and Brevo. On Windows,
+SETUP_OTP.bat option 4 saves the Supabase project URL and publishable key.
+No Supabase secret or service_role key is required.
+
+A direct SMTP email code provider remains available as setup option 1, but the
+recommended path for this installation is Supabase (option 4), with Brevo
+configured inside Supabase. Mobile SMS and website password sign-in are disabled.
+
+If no provider is configured, the app cannot send sign-in codes; it displays an
+error instead of creating an unverified account. The local server must be running.
+Provider configuration and actual delivery have not been tested without the
+owner's project details. See README.txt for migration and backup instructions.

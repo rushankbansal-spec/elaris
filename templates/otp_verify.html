@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#172536"><meta name="description" content="{{meta_description}}"><title>{{page_title}}</title>{{seo_meta}}<link rel="stylesheet" href="/assets/styles.css"></head>
+<body><a class="skip-link" href="#main">Skip to content</a>  <div class="topbar"><div class="container topbar-inner"><span>ELARIS FOODS AND BEVERAGES LLP <span class="topbar-place">· Gujarat</span></span><a href="tel:+916353472789">+91 63534 72789</a></div></div>
+  <header class="header" id="top">
+    <div class="container nav-row">
+      <a class="brand brand-image" href="/" aria-label="ELARIS Foods and Beverages home">
+        <img src="/assets/elaris-logo.webp" alt="ELARIS Foods and Beverages LLP">
+      </a>
+      <button class="menu-toggle" type="button" aria-controls="main-nav" aria-expanded="false"><span class="menu-label">Menu</span><span class="menu-icon" aria-hidden="true"><i></i><i></i></span></button>
+      <nav id="main-nav" aria-label="Main navigation"><a href="/water">Our water</a><a href="/company">Company</a><a href="/business">For business</a><a href="/#faq">FAQs</a>{{account_nav}}<a class="button button-nav" href="/contact">Enquire now</a></nav>
+    </div>
+  </header><main id="main"><section class="auth-section"><div class="container auth-grid">
+<div class="auth-intro"><p class="eyebrow"><span></span> ELARIS ACCOUNT</p><h1>{{heading}}</h1><p>Enter the code sent to {{destination}}.</p><div class="auth-note"><a class="link-simple" href="{{back_url}}">Start again</a></div></div>
+<form class="enquiry-form auth-form" action="/auth/otp/check" method="post"><p class="form-kicker">VERIFY CODE</p><h2>Enter your code.</h2><p class="form-intro">The code expires after 10 minutes.</p>{{error}}
+<input type="hidden" name="csrf" value="{{csrf}}"><input type="hidden" name="challenge_id" value="{{challenge_id}}">
+<label for="code">One-time code<input id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{4,10}" minlength="4" maxlength="10" required></label>
+<button class="button button-primary" type="submit">Verify and continue</button></form></div></section></main>  <footer><div class="container footer-main"><div><a href="/" class="footer-brand" aria-label="ELARIS Foods and Beverages home"><img src="/assets/elaris-logo.webp" alt="ELARIS Foods and Beverages LLP"></a><p>Premium water from Gujarat.</p></div><div class="footer-links"><a href="/water">Our water</a><a href="/company">Company</a><a href="/owner">Meet the managing director</a><a href="/business">For business</a><a href="/contact">Contact</a><a href="/quality">Quality information</a><a href="/dealership">Dealership enquiries</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div><div class="footer-contact"><a href="tel:+916353472789">+91 63534 72789</a><a href="mailto:elarisfoodsandbeverages@gmail.com">elarisfoodsandbeverages@gmail.com</a></div></div><div class="container footer-bottom"><span>© ELARIS Foods and Beverages LLP</span><span>LLPIN: ADA-2513</span></div></footer><script src="/assets/site.js" defer></script></body></html>
