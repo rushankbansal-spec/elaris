@@ -340,16 +340,21 @@ async def form_values(request: Request):
 
 def csrf_valid(request: Request, session, values) -> bool:
     origin = request.headers.get("origin")
+    origin_ok = True
     if origin:
         try:
             supplied = urlsplit(origin)
             expected = urlsplit(str(request.base_url))
+            origin_ok = (supplied.scheme, supplied.netloc) == (expected.scheme, expected.netloc)
         except ValueError:
-            return False
-        if (supplied.scheme, supplied.netloc) != (expected.scheme, expected.netloc):
-            return False
+            origin_ok = False
     csrf = values.get("csrf", "")
-    return bool(session and csrf and csrf.isascii() and hmac.compare_digest(session["csrf"], csrf))
+    token_ok = bool(session and csrf and csrf.isascii() and hmac.compare_digest(session["csrf"], csrf))
+    valid = origin_ok and token_ok
+    if not valid and os.environ.get('ELARIS_DEBUG_CSRF') == '1':
+        # Diagnose locally without printing cookies, form values, URLs, or tokens.
+        print(f'ELARIS form check: origin_ok={origin_ok}, session_present={bool(session)}, token_present={bool(csrf)}, token_matches={token_ok}', flush=True)
+    return valid
 
 
 def login_limited(address: str) -> bool:
