@@ -93,6 +93,9 @@ enrolled authenticator app. In a private terminal, using the administrator's
 database and Supabase settings, run `npm run setup-admin-mfa`. Enter the existing
 admin email and its email code; add the displayed setup key to an authenticator
 app, and enter the app's code. Never share the setup key or either code.
+After enrollment, run `npm run check-admin-mfa` for a live-provider check of
+the local application, using a fresh email code and authenticator code. The
+check uses an isolated temporary database and does not test the hosted site.
 
 This flow has automated tests using a simulated provider but must still be
 tested end-to-end with the real account. On the staging host set

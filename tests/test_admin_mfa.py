@@ -1,4 +1,5 @@
 import os
+import io
 import re
 import tempfile
 import time
@@ -6,6 +7,7 @@ import unittest
 from pathlib import Path
 from types import SimpleNamespace as Obj
 from unittest.mock import patch
+from contextlib import redirect_stdout
 
 from fastapi.testclient import TestClient
 import app as site
@@ -148,4 +150,15 @@ class AdminMFATests(unittest.TestCase):
         with self.assertRaises(MFAError):
             manager.verify('session', '654321', URL)
         self.assertFalse(manager.exists('session'))
+
+    def test_live_check_uses_isolated_database_and_verifies_logout(self):
+        from scripts.check_admin_mfa_live import main
+        original_dir, original_db = site.DATA_DIR, site.DB_PATH
+        with patch('builtins.input', return_value='admin@example.com'), patch('getpass.getpass', side_effect=['123456', '654321']), redirect_stdout(io.StringIO()) as output:
+            main()
+        self.assertIn('Live provider check passed', output.getvalue())
+        site.DATA_DIR, site.DB_PATH = original_dir, original_db
+        with site.connect() as db:
+            self.assertEqual(db.execute('SELECT COUNT(*) FROM users').fetchone()[0], 1)
+        self.assertTrue(original_db.exists())
 
