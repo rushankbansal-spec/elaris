@@ -8,8 +8,8 @@ import { loadSettings } from './settings.mjs';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 process.chdir(root);
 const command = process.argv[2] || 'dev';
-if (!['dev', 'setup-admin', 'test'].includes(command)) {
-  console.error('Unknown command. Use npm run dev, npm run setup-admin, or npm test.');
+if (!['dev', 'setup', 'setup-admin', 'backup', 'test'].includes(command)) {
+  console.error('Unknown command. Use npm run dev, npm run setup, npm run setup-admin, npm run backup, or npm test.');
   process.exit(1);
 }
 
@@ -49,11 +49,17 @@ if (!existsSync(marker) || readFileSync(marker, 'utf8').trim() !== digest || che
   runSync(python, ['-m', 'pip', 'install', '-r', requirements]);
   writeFileSync(marker, digest + '\n');
 }
-if (command === 'test') {
-  runSync(process.execPath, ['--test', 'tests/settings.test.mjs']);
+if (command === 'setup') {
+  console.log('ELARIS dependencies are ready.');
+} else if (command === 'test') {
+  runSync(process.execPath, ['--test', 'tests/settings.test.mjs', 'tests/hero-slideshow.test.mjs', 'tests/form-progress.test.mjs', 'tests/rating-popup.test.mjs']);
+  // Tests use temporary databases and must not write to a real backup location.
+  process.env.ELARIS_AUTO_BACKUP = '0';
   runSync(python, ['-m', 'unittest', 'discover', '-s', 'tests', '-v']);
 } else if (command === 'setup-admin') {
   runSync(python, ['create_admin.py']);
+} else if (command === 'backup') {
+  runSync(python, ['backup_db.py', ...process.argv.slice(3)]);
 } else {
   const port = process.env.ELARIS_PORT || '8000';
   if (!/^\d+$/.test(port) || Number(port) < 1 || Number(port) > 65535) {

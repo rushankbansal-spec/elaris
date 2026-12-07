@@ -6,6 +6,7 @@ import base64
 import hashlib
 import hmac
 import json
+import logging
 import os
 import re
 import secrets
@@ -17,6 +18,8 @@ from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import HTTPRedirectHandler, Request, build_opener
+
+logger = logging.getLogger('uvicorn.error')
 
 
 class OTPUnavailable(Exception):
@@ -229,10 +232,35 @@ class SupabaseEmailOTP:
                     raise OTPUnavailable('Invalid verification response')
                 return result
         except HTTPError as exc:
-            if resource == 'verify' and exc.code in (400, 422):
-                raise OTPRejected('Code invalid or expired') from None
-            raise OTPUnavailable('Verification service unavailable') from None
+            try:
+                if resource == 'verify' and exc.code in (400, 422):
+                    raise OTPRejected('Code invalid or expired') from None
+                if resource == 'verify' and exc.code == 403:
+                    try:
+                        payload = json.loads(exc.read(4096))
+                    except (ValueError, OSError):
+                        payload = None
+                    if isinstance(payload, dict) and payload.get('error_code', payload.get('code')) == 'otp_expired':
+                        raise OTPRejected('Code invalid or expired') from None
+                if resource == 'otp':
+                    known_codes = {'over_email_send_rate_limit', 'over_request_rate_limit',
+                        'email_address_invalid', 'email_address_not_authorized',
+                        'email_provider_disabled', 'signup_disabled', 'captcha_failed',
+                        'validation_failed', 'unexpected_failure', 'invalid_api_key'}
+                    try:
+                        payload = json.loads(exc.read(4096))
+                        code = payload.get('error_code', payload.get('code')) if isinstance(payload, dict) else None
+                    except (ValueError, OSError):
+                        code = None
+                    if not isinstance(code, str) or code not in known_codes:
+                        code = 'other'
+                    logger.warning('Supabase email request failed: HTTP %s, code %s', exc.code, code)
+                raise OTPUnavailable('Verification service unavailable') from None
+            finally:
+                exc.close()
         except (URLError, TimeoutError, OSError, ValueError) as exc:
+            if resource == 'otp':
+                logger.warning('Supabase email request failed due to a connection or response error (%s)', type(exc).__name__)
             raise OTPUnavailable('Verification service unavailable') from exc
 
     def start(self, destination: str, channel: str) -> str:

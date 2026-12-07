@@ -1,12 +1,9 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-set "ELARIS_PYTHON=%LOCALAPPDATA%\Programs\Python\Python311\python.exe"
-if not exist "%ELARIS_PYTHON%" set "ELARIS_PYTHON=python"
-echo Installing the packages required by ELARIS...
-"%ELARIS_PYTHON%" -m pip install -r requirements.txt
+call npm.cmd run setup
 if errorlevel 1 (
-  echo Installation failed. Check Python and your internet connection.
+  echo Setup failed. Check Node.js, Python and your internet connection.
   pause
   exit /b 1
 )

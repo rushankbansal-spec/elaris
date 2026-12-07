@@ -87,6 +87,10 @@ footer{background:#172536;color:#ffffff}.footer-main{display:grid;grid-template-
 .dashboard-item button{margin-top:12px}
 .dashboard-list-title{margin-top:40px}
 .dashboard-empty{padding:25px;border:1px solid #d7dee4;color:#4a5966;background:#fff}
+.dashboard-search{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:16px 0}
+.dashboard-search label{flex-basis:100%;font-weight:650}
+.dashboard-search input{min-height:48px;min-width:0;flex:1 1 220px;border:1px solid #718292;padding:10px 12px;font-size:16px}
+.dashboard-pagination{display:flex;align-items:center;gap:18px;margin-top:18px}
 @media(max-width:760px){.page-intro{padding:52px 0 45px}.auth-section{padding:56px 0 70px}.auth-grid,.dashboard-grid{grid-template-columns:1fr;gap:30px}.auth-note{margin-top:25px}.dashboard-top{flex-direction:column}.dashboard-section{padding:48px 0 75px}.dashboard-box{padding:23px}}
 
 
@@ -246,7 +250,7 @@ footer{background:#172536;color:var(--silver)}
 @media(max-width:700px){.el-home-feature,.el-impact{padding:55px 0}.el-home-feature-inner,.el-impact-inner{grid-template-columns:1fr}.el-home-feature img{min-height:250px;max-height:330px}.el-impact-inner{gap:25px}}
 
 /* Bottle range: the same reference photo is framed around one bottle per slide. */
-:root{--bottle-lineup:url("/assets/bottle-lineup.webp")}
+:root{--bottle-lineup:url("/assets/bottle-lineup-v2.webp")}
 .el-range{padding:82px 0;background:#fff}
 .el-range-layout{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:clamp(35px,7vw,100px);align-items:center}
 .el-range-intro h2{max-width:440px;margin:0 0 20px;font-size:clamp(2.2rem,4vw,3.6rem);line-height:1.09;color:#172536}
@@ -321,3 +325,200 @@ footer{background:#172536;color:var(--silver)}
 .el-home-footer .el-hf-bottom{display:flex;justify-content:space-between;gap:15px;padding:21px 0 24px;border-top:1px solid rgba(229,238,246,.23);color:#d0dce5;font-size:12px}
 @media(max-width:900px){.el-home-footer .el-hf-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 30px}}
 @media(max-width:520px){.el-home-footer .el-hf-inner{padding-top:48px;padding-bottom:44px}.el-home-footer .el-hf-top{display:block}.el-home-footer .el-hf-kicker{margin-top:9px}.el-home-footer .el-hf-grid{grid-template-columns:1fr;gap:29px;padding-top:33px}.el-home-footer .el-hf-column h2{margin-bottom:9px}.el-home-footer .el-hf-bottom{display:block}.el-home-footer .el-hf-bottom span{display:block}.el-home-footer .el-hf-bottom span+span{margin-top:4px}}
+.enquiry-form input[hidden]{display:none}
+
+/* Product information uses the existing ELARIS card and colour system. */
+.water-cards .water-card{padding:0 0 26px;overflow:hidden}
+.water-card-image{position:relative;display:flex;align-items:flex-end;justify-content:center;width:100%;height:300px;margin-bottom:24px;padding:18px 16px;background:linear-gradient(180deg,#f8fbfd 0%,#eaf5fc 100%);overflow:hidden}
+.water-card-image img{display:block;width:auto;max-width:100%;height:var(--bottle-height,100%);object-fit:contain;filter:drop-shadow(0 7px 5px rgba(23,37,54,.13))}
+.water-card-image--200,.water-card-image--500,.water-card-image--1l{background:#eaf5fc url("/assets/water-splash-background.png") center 70%/cover no-repeat}
+.water-card-image--200 img{height:100%;transform:translateY(10%);clip-path:polygon(40% 28%,60% 28%,60% 36%,63% 39%,65.5% 43%,66.5% 49%,66.5% 88%,64% 90%,36% 90%,34.5% 88%,34.5% 49%,35.5% 43%,38% 39%,40% 36%)}
+.water-card-image--500{--bottle-height:82%}
+.water-card-image--1l{--bottle-height:98%}
+.water-card-image--500 img{transform:translateY(14%)}
+.water-card-image--1l img{transform:translateY(3%)}
+.water-card-size{position:absolute;right:16px;top:16px;padding:9px 12px;background:#172f46;color:#fff;font-size:13px;font-weight:750;letter-spacing:.04em}
+.water-cards .water-card>h3,.water-cards .water-card>p,.water-cards .water-card>a,.water-cards .water-card>.card-kicker{margin-left:26px;margin-right:26px}
+.water-cards .water-card>.card-kicker{margin-bottom:12px}
+.water-cards .water-card>h3{margin-bottom:8px}
+.water-card h3 small{font-size:.65em;font-weight:500;color:#4a5966}
+.water-cards .water-card .water-card-price{margin-top:16px;color:#172536}
+.water-card-price strong{font-size:24px;line-height:1.2}
+.water-card-price span{font-size:13px;font-weight:600}
+.water-cards .water-card>a{margin-top:auto;padding-top:20px}
+.water-tds{margin-top:60px;max-width:720px}
+.water-tds h2{margin-bottom:12px}
+@media(max-width:760px){.water-cards .water-card{padding:0 0 25px}.water-card-image{height:280px}.water-tds{margin-top:45px}}
+
+/* Product detail pages */
+.water-cards .water-card>a.water-card-image{display:flex;width:100%;min-height:0;margin:0 0 24px;padding:18px 16px;text-decoration:none}
+.water-card-image:focus-visible{outline-offset:-4px}
+.water-cards .water-card h3 a{display:inline;min-height:0;margin:0;padding:0;color:inherit;font-size:inherit;text-decoration:none}
+.water-cards .water-card h3 a:hover{text-decoration:underline;text-underline-offset:4px}
+.product-detail-wrap{padding-bottom:100px}
+.product-breadcrumb{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:28px 0;color:#617386;font-size:13px}
+.product-breadcrumb a{text-decoration:underline;text-underline-offset:3px}
+.product-detail-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(36px,7vw,90px);align-items:center}
+.product-detail-visual{position:relative;display:flex;align-items:center;justify-content:center;min-height:520px;overflow:hidden;background:linear-gradient(160deg,#f6fbfe,#e7f4fb)}
+.product-detail-visual img{display:block;width:auto;height:480px;max-width:100%;object-fit:contain;filter:drop-shadow(0 9px 8px rgba(23,37,54,.13))}
+.product-detail-visual>span{position:absolute;top:22px;right:22px;padding:10px 15px;background:#172f46;color:#fff;font-size:13px;font-weight:750;letter-spacing:.04em}
+.product-detail-main{padding:20px 0}
+.product-detail-main h1{max-width:520px;font-size:clamp(38px,4vw,57px);line-height:1.1;margin-bottom:18px}
+.product-detail-intro{max-width:450px;color:#526476;font-size:17px;line-height:1.7}
+.product-detail-price{margin-top:32px;color:#172536}
+.product-detail-price strong{font-size:36px;line-height:1.1}
+.product-detail-price span{font-size:14px;font-weight:700}
+.product-detail-case{margin:8px 0 0;font-weight:650}
+.product-detail-note{color:#657789;font-size:13px;line-height:1.6;margin:10px 0 0}
+.product-detail-cta{min-width:235px;margin-top:30px}
+.product-detail-back{display:block;width:max-content;max-width:100%;margin-top:20px;color:#30465b;font-size:14px;font-weight:700;text-underline-offset:5px}
+.product-detail-information{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(36px,8vw,100px);margin-top:90px;padding-top:44px;border-top:1px solid #d7dee4}
+.product-detail-information h2{font-size:clamp(28px,3vw,38px)}
+.product-detail-copy>p:not(.product-detail-note){color:#526476;line-height:1.75}
+.product-detail-copy ul{list-style:none;margin:28px 0;padding:0;border-top:1px solid #d7dee4}
+.product-detail-copy li{display:grid;grid-template-columns:minmax(130px,.8fr) 1fr;gap:20px;padding:15px 0;border-bottom:1px solid #d7dee4;font-size:14px}
+.product-detail-copy li span{color:#526476}
+@media(max-width:760px){.product-detail-wrap{padding-bottom:68px}.product-breadcrumb{padding:20px 0}.product-detail-hero,.product-detail-information{grid-template-columns:1fr;gap:0}.product-detail-visual{min-height:360px}.product-detail-visual img{height:360px}.product-detail-main{padding:30px 0 0}.product-detail-main h1{font-size:36px}.product-detail-price{margin-top:25px}.product-detail-cta{width:100%}.product-detail-information{gap:15px;margin-top:55px;padding-top:34px}}
+@media(max-width:400px){.product-detail-visual{min-height:320px}.product-detail-visual img{height:320px}.product-detail-copy li{grid-template-columns:1fr;gap:4px}}
+
+/* Frame the ELARIS sign photograph around the sign on each screen size. */
+.hero-photo--sign{width:54%;height:100%;object-fit:cover;object-position:50% 35%}
+.hero-photo-layout .hero-photo-shade{background:linear-gradient(90deg,#fff 0%,#fff 42%,rgba(255,255,255,.72) 48%,rgba(255,255,255,0) 58%)}
+@media(min-width:901px){.hero-photo-layout .hero-copy{width:min(520px,calc(46vw - max(40px,(100vw - 1180px)/2) - 24px))}}
+.owner-visual--sign{min-height:0;aspect-ratio:1.1}
+.owner-visual--sign img{position:absolute;inset:0;width:100%;height:100%;min-height:0;object-fit:cover;object-position:50% 35%}
+@media(max-width:900px){.hero-photo--sign{width:100%;height:clamp(300px,60vw,460px);object-position:50% 35%}}
+@media(max-width:420px){.hero-photo--sign{height:300px}}
+
+/* A compact bot launcher for the guided enquiry assistant. */
+#elaris-chat-launcher{width:64px;height:64px;justify-content:center;gap:0;padding:0;border:1px solid #c5a059;border-radius:50%}
+.elaris-chat-bot-icon{display:block;width:39px;height:39px;color:#fff}
+#elaris-chat-box{bottom:96px}
+@media(max-width:480px){#elaris-chat-launcher{width:60px;height:60px}#elaris-chat-box{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 70px)}}
+
+/* Business markets, distribution and dedicated enquiry forms. */
+.hero-actions,.market-actions{display:flex;align-items:center;flex-wrap:wrap;gap:16px 24px}
+.page-intro .market-actions{margin-top:28px}
+.market-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.market-grid--two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.market-grid article{padding:30px;background:#fff;border:1px solid #d7dee4}
+.market-grid h3{margin:17px 0 10px;font-size:21px}
+.market-grid p,.market-disclaimer,.market-band p,.business-form-intro>p:not(.eyebrow){color:#526476;line-height:1.7}
+.market-grid p{margin-bottom:0;font-size:15px}
+.market-grid .link-simple{margin-top:14px}
+.market-number{color:#947745;font-size:12px;font-weight:750;letter-spacing:.12em}
+.market-section>.market-actions{margin-top:32px}
+.market-disclaimer{margin:24px 0 0;font-size:14px}
+.market-band{padding:75px 0;background:#eef3f5}
+.market-band-inner{display:grid;grid-template-columns:1fr 1fr;gap:10%;align-items:start}
+.market-band h2{max-width:500px}
+.business-form-layout{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:8%;align-items:start}
+.business-form-intro h2{font-size:clamp(30px,3.5vw,44px)}
+.business-form h2{font-size:27px}
+.business-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+.business-form .business-fields label.field-wide{grid-column:1/-1}
+.enquiry-form select,.dashboard-search select{display:block;width:100%;min-height:48px;margin-top:7px;border:1px solid #718292;border-radius:0;background:#fff;color:#172536;font-size:16px;padding:10px 12px}
+.dashboard-search select{width:auto;flex:1 1 170px;margin:0}
+select:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+@media(max-width:1250px){.menu-toggle{display:flex;align-items:center;gap:9px;min-height:44px;padding:8px 10px;background:transparent;border:1px solid #8b99a5;color:#edf0f1;font-size:14px;font-weight:650;cursor:pointer}.menu-icon{display:grid;gap:5px}.menu-icon i{display:block;width:18px;height:2px;background:currentColor}.header nav{display:none;position:absolute;left:0;right:0;top:100%;background:#172536;padding:12px 28px 24px;border-bottom:1px solid #405164}.header nav.is-open{display:flex;flex-direction:column;align-items:stretch;gap:2px}.header nav>a:not(.button){display:flex;align-items:center;min-height:44px}.header nav .button{margin-top:8px}}
+@media(max-width:760px){.market-grid,.market-grid--two,.market-band-inner,.business-form-layout{grid-template-columns:1fr}.market-band{padding:55px 0}.market-band-inner,.business-form-layout{gap:25px}.market-grid article{padding:25px}.business-fields{grid-template-columns:1fr}.business-form .business-fields label.field-wide{grid-column:auto}}
+
+/* The homepage has two company overview blocks. */
+.home-company-strip .strip-grid{grid-template-columns:1fr 1.5fr}
+@media(max-width:760px){.home-company-strip .strip-grid{grid-template-columns:1fr 1fr}.home-company-strip .strip-grid>div:last-child{grid-column:auto;border-top:0}}
+
+/* Keep the company overview balanced after removing the location blocks. */
+.company-strip--no-location .strip-grid{grid-template-columns:1fr 1.5fr}
+.company-facts--no-location{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:760px){.company-strip--no-location .strip-grid{grid-template-columns:1fr 1fr}.company-strip--no-location .strip-grid>div:last-child{grid-column:auto;border-top:0}}
+
+/* Homepage image carousel, with the campaign artwork kept fully visible. */
+.hero-media{position:absolute;top:0;right:0;z-index:0;width:54%;height:100%;overflow:hidden;background:#021221}
+.hero-media-slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .7s ease,visibility .7s ease}
+.hero-media-slide.is-active{opacity:1;visibility:visible}
+.hero-media-slide img{display:block;width:100%;height:100%;max-width:none;object-fit:cover}
+.hero-media-slide .hero-media-sign{object-position:50% 35%}
+.hero-media-slide .hero-media-factory,
+.hero-media-slide .hero-media-campaign{object-fit:contain;object-position:center}
+.hero-media-slide .hero-media-mountain{object-position:75% center}
+.hero-photo-layout .hero-inner{pointer-events:none}
+.hero-photo-layout .hero-copy{pointer-events:auto}
+.hero-media-controls{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:2;display:flex;align-items:center;padding:2px 6px;border-radius:999px;background:rgba(245,248,250,.94);color:#163656}
+.hero-media-controls[hidden]{display:none}
+.hero-media-dot{display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer}
+.hero-media-dot::before{content:"";width:6px;height:6px;border-radius:6px;background:#a7bac8;transition:width .5s ease,background .5s ease}
+.hero-media-dot:hover{background:rgba(22,54,86,.09)}
+.hero-media-dot[aria-current="true"]::before{width:20px;background:#163656}
+.hero-media-controls button:focus-visible{outline:2px solid #163656;outline-offset:1px}
+@media(prefers-reduced-motion:reduce){.hero-media-dot::before{transition:none}}
+.hero-media-toggle{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);padding:6px 10px;border:0;border-radius:4px;background:#071321;color:#fff;font:inherit;cursor:pointer}
+.hero-media-toggle:not(:focus-visible){width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;pointer-events:none}
+@media(max-width:900px){.hero-media{position:relative;order:1;width:100%;height:clamp(300px,60vw,460px)}.hero-media-slide .hero-media-sign{object-position:50% 35%}}
+@media(max-width:420px){.hero-media{height:300px}}
+@media(prefers-reduced-motion:reduce){.hero-media-slide{transition:none}}
+
+/* Keep the fixed enquiry launcher clear of the footer links. */
+.el-home-footer .el-hf-bottom{flex-wrap:wrap;padding-right:90px}
+@media(max-width:520px){.el-home-footer .el-hf-bottom{padding-right:0;padding-bottom:90px}}
+
+
+/* Floating WhatsApp shortcut above the enquiry assistant. */
+.floating-whatsapp{position:fixed;right:28px;bottom:96px;z-index:999;display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;background:#25d366;color:#fff;box-shadow:0 8px 22px rgba(23,37,54,.24);text-decoration:none;transition:transform .2s ease,box-shadow .2s ease}
+.floating-whatsapp:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(23,37,54,.3)}
+.floating-whatsapp svg{display:block;width:29px;height:29px;fill:currentColor}
+@media(max-width:480px){.floating-whatsapp{right:20px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 70px)}}
+@media(prefers-reduced-motion:reduce){.floating-whatsapp{transition:none}}
+
+/* Instagram profile and QR code on the homepage. */
+.home-instagram{padding:clamp(32px,5.5vw,68px) 0;background:#eef3f5;border-top:1px solid #d7dee4}
+.home-instagram-inner{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,224px);align-items:center;gap:clamp(24px,6vw,72px);max-width:900px}
+.home-instagram-copy h2{margin:0 0 12px;font-size:clamp(27px,3.1vw,40px)}
+.home-instagram-copy p{margin:0 0 16px;color:#526476}
+.home-instagram-copy a{overflow-wrap:anywhere}
+.home-instagram-qr{display:block;width:100%;height:auto;border:1px solid #d7dee4;border-radius:12px;background:#fff}
+@media(max-width:620px){
+  .home-instagram-inner{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}
+  .home-instagram-qr{width:min(224px,100%)}
+}
+
+/* Distribution overview on the homepage. */
+.home-distribution{background:#f5f7f9}
+.home-distribution .market-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.home-distribution h3{margin:0 0 10px}
+.home-distribution .market-band h3,.home-distribution .home-enquiry h3{font-size:clamp(24px,2.75vw,34px)}
+.home-distribution .home-enquiry{border-top:1px solid #d7dee4}
+.home-distribution .home-enquiry p{margin:0}
+@media(max-width:1000px){.home-distribution .market-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.home-distribution .market-grid{grid-template-columns:1fr}}
+/* Dismissible product rating popup */
+.rating-popup[hidden],.rating-popup [hidden]{display:none!important}
+.rating-popup{position:fixed;z-index:1100;left:20px;bottom:20px;width:min(390px,calc(100vw - 40px));max-height:calc(100dvh - 40px);overflow-y:auto;padding:24px;background:#fff;border:1px solid #d7dee4;border-top:3px solid #b69a61;border-radius:10px;box-shadow:0 14px 40px rgba(23,37,54,.22);color:#172536}
+.rating-popup h2{margin:0 28px 6px 0;color:#172536;font-size:21px;line-height:1.25}
+.rating-popup p{margin:0 0 15px;color:#526476;line-height:1.5;font-size:14px}
+.rating-popup-close{position:absolute;top:12px;right:14px;border:0;background:transparent;color:#172536;font-size:25px;line-height:1;cursor:pointer}
+.rating-popup form>label,.rating-popup legend{display:block;margin-bottom:6px;font-weight:700;font-size:14px}
+.rating-popup select{width:100%;min-height:42px;padding:8px 10px;border:1px solid #8797a7;background:#fff;color:#172536}
+.rating-popup fieldset{border:0;padding:0;margin:14px 0;min-width:0}
+.rating-popup-stars{display:flex;gap:4px}
+.rating-popup-stars label{position:relative;display:block;cursor:pointer;color:#687b8a}
+.rating-popup-stars input{position:absolute;width:1px;height:1px;opacity:0}
+.rating-popup-stars span{display:grid;place-items:center;width:46px;height:46px;border-radius:4px;font-size:37px;line-height:1}
+.rating-popup-stars label:has(input:checked),.rating-popup-stars label:has(~ label input:checked){color:#b1862f}
+.rating-popup-stars input:checked+span{color:#b1862f}
+.rating-popup-stars input:focus-visible+span{outline:3px solid #5892b9;outline-offset:2px}
+@media(hover:hover){.rating-popup-stars:has(label:hover) label{color:#687b8a}.rating-popup-stars:has(label:hover) input:checked+span{color:inherit}.rating-popup-stars label:hover,.rating-popup-stars label:has(~ label:hover){color:#b1862f}}
+.rating-popup-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.rating-popup-actions .button{min-height:42px;padding:9px 16px}
+.rating-popup-later{border:0;padding:10px 6px;background:transparent;color:#30465b;text-decoration:underline;cursor:pointer;font:inherit}
+.rating-popup .rating-popup-note{margin:12px 0 0}
+@media(max-width:480px){.rating-popup{left:12px;bottom:12px;width:calc(100vw - 24px);padding:20px}}
+
+/* Social links shared by all footer layouts. */
+.el-home-footer .el-hf-social{display:flex;align-items:center;gap:12px;padding-bottom:28px}
+.el-home-footer .el-hf-social-link{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;color:#fff;text-decoration:none;transition:transform .2s ease}
+.el-home-footer .el-hf-social-link:hover{transform:translateY(-2px)}
+.el-home-footer .el-hf-social-link:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.el-home-footer .el-hf-social-link svg{display:block;width:23px;height:23px}
+.el-home-footer .el-hf-instagram{background:linear-gradient(135deg,#833ab4,#c13584 48%,#f77737)}
+.el-home-footer .el-hf-whatsapp{background:#168a48}
+@media(prefers-reduced-motion:reduce){.el-home-footer .el-hf-social-link{transition:none}}

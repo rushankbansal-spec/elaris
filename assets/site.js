@@ -26,32 +26,42 @@ if (menu && nav) {
     if (event.target.closest('a')) closeMenu();
   });
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape') closeMenu();
+    if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
+      const focusWasInMenu = nav.contains(document.activeElement);
+      closeMenu();
+      if (focusWasInMenu) menu.focus();
+    }
   });
 }
 const contactForm = document.querySelector('#enquiry-form');
 if (contactForm) {
   const requestedProduct = new URLSearchParams(window.location.search).get('product');
   if (['200 ml', '500 ml', '1 litre'].includes(requestedProduct)) {
-    contactForm.elements.message.value = 'I would like to enquire about ' + requestedProduct + ' packaged drinking water. Please provide bulk availability and packaging information.';
+    if (!contactForm.elements.message.value) contactForm.elements.message.value = 'I would like to enquire about ' + requestedProduct + ' water. Please provide bulk availability and packaging information.';
   }
-  contactForm.addEventListener('submit', event => {
-    event.preventDefault();
-    if (!contactForm.reportValidity()) return;
-    const values = new FormData(contactForm);
-    const subject = 'ELARIS — Business enquiry';
-    const body = [
-      'Name: ' + values.get('name'),
-      'Email: ' + values.get('email'),
-      'Business: ' + (values.get('company') || 'Not provided'),
-      '',
-      'Requirements:',
-      values.get('message')
-    ].join('\n');
-    document.querySelector('#form-note').textContent = 'Opening your email app. Please review and send your enquiry there.';
-    window.location.href = 'mailto:elarisfoodsandbeverages@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
-  });
 }
+
+// Show progress for validated, normal form submissions and restore it on Back.
+document.addEventListener('submit', event => {
+  const form = event.target;
+  if (event.defaultPrevented || !form.matches('form.enquiry-form[method="post"]')) return;
+  const button = event.submitter || form.querySelector('button[type="submit"]');
+  if (!button || button.disabled) return;
+  button.dataset.elarisOriginalText = button.textContent;
+  button.setAttribute('aria-live', 'polite');
+  button.textContent = 'Sending…';
+  button.disabled = true;
+  form.setAttribute('aria-busy', 'true');
+});
+window.addEventListener('pageshow', () => {
+  document.querySelectorAll('form.enquiry-form button[data-elaris-original-text]').forEach(button => {
+    button.textContent = button.dataset.elarisOriginalText;
+    delete button.dataset.elarisOriginalText;
+    button.disabled = false;
+    button.removeAttribute('aria-live');
+    button.form?.removeAttribute('aria-busy');
+  });
+});
 
 // Keep the image responsive to the pointer without moving it on touch devices.
 if (typeof window.matchMedia === 'function' &&
@@ -89,27 +99,25 @@ if (typeof window.matchMedia === 'function' &&
   });
 }
 
-// ELARIS enquiry assistant; only the visitor can choose to open WhatsApp.
+// ELARIS FAQ assistant.
 (() => {
   if (!document.body || document.getElementById('elaris-chat-widget')) return;
 
-  // Update this number if the official WhatsApp number changes.
-  const ELARIS_WHATSAPP = '916353472789';
   const widget = document.createElement('div');
   widget.id = 'elaris-chat-widget';
   widget.innerHTML = `
-    <button id="elaris-chat-launcher" type="button" aria-controls="elaris-chat-box" aria-expanded="false" aria-haspopup="dialog">
-      <span class="elaris-chat-dot" aria-hidden="true"></span> ELARIS Enquiry
+    <button id="elaris-chat-launcher" type="button" aria-controls="elaris-chat-box" aria-expanded="false" aria-haspopup="dialog" aria-label="Open ELARIS assistant" title="Ask ELARIS">
+      <svg class="elaris-chat-bot-icon" viewBox="0 0 40 40" fill="none" aria-hidden="true" focusable="false"><path d="M20 7v4M16.8 6.5h6.4M9 21v-2a5 5 0 0 1 5-5h12a5 5 0 0 1 5 5v7a5 5 0 0 1-5 5H14a5 5 0 0 1-5-5v-5ZM6 21v5M34 21v5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="15.7" cy="22" r="1.7" fill="currentColor"/><circle cx="24.3" cy="22" r="1.7" fill="currentColor"/><path d="M16 27h8" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>
     </button>
     <aside id="elaris-chat-box" role="dialog" aria-labelledby="elaris-chat-title" hidden>
       <div class="elaris-chat-header">
-        <div><h2 id="elaris-chat-title">ELARIS Assistant</h2><p>Gujarat &middot; Business &amp; Bulk Desk</p></div>
-        <button id="elaris-chat-close" type="button" aria-label="Close enquiry assistant">&times;</button>
+        <div><h2 id="elaris-chat-title">ELARIS Assistant</h2></div>
+        <button id="elaris-chat-close" type="button" aria-label="Close FAQ assistant">&times;</button>
       </div>
       <div id="elaris-chat-messages" role="log" aria-live="polite" aria-relevant="additions text"></div>
-      <form id="elaris-chat-form" hidden>
-        <label class="elaris-chat-sr-only" for="elaris-chat-input">Your enquiry details</label>
-        <input id="elaris-chat-input" type="text" maxlength="240" placeholder="City and approx. quantity" required>
+      <form id="elaris-chat-form">
+        <label class="elaris-chat-sr-only" for="elaris-chat-input">Your question for ELARIS</label>
+        <input id="elaris-chat-input" type="text" maxlength="500" placeholder="Type a message" autocomplete="off" required>
         <button id="elaris-chat-send" type="submit">Send</button>
       </form>
     </aside>`;
@@ -121,157 +129,239 @@ if (typeof window.matchMedia === 'function' &&
   const messages = widget.querySelector('#elaris-chat-messages');
   const form = widget.querySelector('#elaris-chat-form');
   const input = widget.querySelector('#elaris-chat-input');
-  const preview = document.documentElement.getAttribute('data-preview-router') === 'hash';
-  const enquiryTopics = {
-    dealership: 'Dealership / Distributorship',
-    bulk: 'Bulk Order',
-    hospitality: 'Hotel / Restaurant Partnership',
-    corporate: 'Corporate Requirements',
-    general: 'General Product Enquiry',
-    prices: 'Price List & Sample Request',
-  };
-  const pageTopics = [
-    ['water', 'Our water'], ['contact', 'Prices & availability'],
-    ['business', 'Business enquiries'], ['company', 'About ELARIS'],
-    ['owner', 'Meet the managing director'], ['faq', 'FAQs'], ['contact', 'Contact us'],
+
+  const faqs = [
+    {
+      id: 'pricing',
+      question: 'How can I ask about packaging and pricing?',
+      answer: 'For current pricing and availability, share your bottle size, quantity and delivery location with the ELARIS team. You can find the contact details in the website footer.',
+      match: /\b(?:price|prices|pricing|rates?|cost|packaging|cases?|availability)\b/,
+    },
+    {
+      id: 'products',
+      question: 'What does ELARIS offer?',
+      answer: 'ELARIS offers packaged drinking water in 200 ml, 500 ml and 1 litre bottles.',
+      match: /\b(?:offer|products?|sizes?|bottles?|drinking water|200 ml|500 ml|1 litre)\b/,
+    },
+    {
+      id: 'business',
+      question: 'Can I enquire on behalf of a business?',
+      answer: 'Yes. ELARIS welcomes bulk supply and distribution enquiries from businesses. Have your business name, delivery location, quantity and timeline ready when you get in touch.',
+      match: /\b(?:business|bulk|dealership|distributorship|distribution|wholesale|retail|hotel|events?)\b/,
+    },
+    {
+      id: 'location',
+      question: 'Where is ELARIS located?',
+      answer: 'ELARIS is located in Vintoj, near Halol in Panchmahal. The full address is in the website footer.',
+      match: /\b(?:where|located|location|address|factory|vintoj|halol)\b/,
+    },
   ];
-  let selectedTopic = '';
-  let initialized = false;
 
   function scrollToLatest() {
     messages.scrollTop = messages.scrollHeight;
   }
 
   function addMessage(kind, text) {
-    const bubble = document.createElement('div');
-    bubble.className = 'elaris-chat-message elaris-chat-' + kind;
-    bubble.textContent = text;
-    messages.appendChild(bubble);
+    const message = document.createElement('div');
+    message.className = 'elaris-chat-message elaris-chat-' + kind;
+    message.textContent = text;
+    messages.appendChild(message);
     scrollToLatest();
-    return bubble;
+    return message;
   }
 
-  function addChoices(bubble, choices) {
-    const wrapper = document.createElement('div');
-    wrapper.className = 'elaris-chat-options';
-    choices.forEach(([value, label]) => {
+  function addOptions(message, options) {
+    const actions = document.createElement('div');
+    actions.className = 'elaris-chat-options';
+    for (const [value, label] of options) {
       const button = document.createElement('button');
-      button.type = 'button';
       button.className = 'elaris-chat-option';
-      button.dataset.topic = value;
+      button.type = 'button';
+      button.dataset.faqTopic = value;
       button.textContent = label;
-      wrapper.appendChild(button);
-    });
-    bubble.appendChild(wrapper);
+      actions.appendChild(button);
+    }
+    message.appendChild(actions);
     scrollToLatest();
+    return actions.firstElementChild;
   }
 
-  function showMainMenu() {
-    form.hidden = true;
-    selectedTopic = '';
-    const bubble = addMessage('bot', 'Welcome to ELARIS Foods & Beverages LLP. How can we assist you today?');
-    addChoices(bubble, [
-      ['dealership', 'Dealership'], ['bulk', 'Bulk Order'],
-      ['hospitality', 'Hotel / Restaurant'], ['corporate', 'Corporate'],
-      ['general', 'Product enquiry'], ['sizes', 'Sizes & Quality'],
-      ['browse', 'Browse website'],
-    ]);
+  function showFaqs(text = 'Here are some common questions about ELARIS.') {
+    const message = addMessage('bot', text);
+    return addOptions(message, faqs.map(({ id, question }) => [id, question]));
+  }
+
+  function showAnswer(faq) {
+    return addOptions(addMessage('bot', faq.answer), [['menu', 'See all FAQs']]);
   }
 
   function setOpen(open) {
     box.hidden = !open;
     launcher.setAttribute('aria-expanded', String(open));
-    if (open) {
-      if (!initialized) { initialized = true; showMainMenu(); }
-      close.focus();
-    } else {
+    launcher.setAttribute('aria-label', (open ? 'Close' : 'Open') + ' ELARIS assistant');
+    if (!open) {
       launcher.focus();
+      return;
     }
+    if (!messages.childElementCount) {
+      addMessage('bot', 'Say hi');
+    }
+    input.focus();
   }
 
   launcher.addEventListener('click', () => setOpen(box.hidden));
   close.addEventListener('click', () => setOpen(false));
+  if (window.location.hash === '#enquiry-assistant') setOpen(true);
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && !box.hidden) { event.preventDefault(); setOpen(false); }
+    if (event.key === 'Escape' && !box.hidden) {
+      event.preventDefault();
+      setOpen(false);
+    }
   });
 
   messages.addEventListener('click', event => {
-    const pageLink = event.target.closest('a[data-elaris-page]');
-    if (pageLink) { setOpen(false); return; }
-    const button = event.target.closest('button[data-topic]');
+    const button = event.target.closest('button[data-faq-topic]');
     if (!button || !messages.contains(button)) return;
-    const topic = button.dataset.topic;
-    const label = button.textContent;
-    const wrapper = button.closest('.elaris-chat-options');
-    if (wrapper) wrapper.remove();
-    form.hidden = true;
-    addMessage('user', label);
-
-    if (topic === 'restart') { showMainMenu(); return; }
-    if (topic === 'sizes') {
-      const bubble = addMessage('bot', 'ELARIS packaged drinking water is featured in 200 ml, 500 ml and 1 L sizes. Please ask our team about current product information, quality details and availability. Would you like pricing or to enquire about a sample?');
-      addChoices(bubble, [['prices', 'Request Price List'], ['dealership', 'Apply for Dealership'], ['restart', 'Main menu']]);
+    if (button.dataset.faqTopic === 'menu') {
+      showFaqs().focus();
       return;
     }
-    if (topic === 'browse') {
-      const bubble = addMessage('bot', 'Explore ELARIS:');
-      const links = document.createElement('div');
-      links.className = 'elaris-chat-options';
-      pageTopics.forEach(([page, labelText]) => {
-        const link = document.createElement('a');
-        link.className = 'elaris-chat-option';
-        link.setAttribute('data-elaris-page', page);
-        link.href = page === 'faq' ? (preview ? '#page=home' : '/#faq') : (preview ? '#page=' + page : '/' + page); if (page === 'faq' && preview) link.setAttribute('data-faq-jump', 'true');
-        link.textContent = labelText;
-        links.appendChild(link);
-      });
-      bubble.appendChild(links);
-      addChoices(bubble, [['restart', 'Main menu']]);
-      return;
+    const faq = faqs.find(item => item.id === button.dataset.faqTopic);
+    if (faq) {
+      addMessage('user', faq.question);
+      showAnswer(faq).focus();
     }
-    if (!enquiryTopics[topic]) { showMainMenu(); return; }
-    selectedTopic = enquiryTopics[topic];
-    const prompts = { dealership: 'Enter your business name, city, areas served and distribution requirements:', bulk: 'Enter your city, bottle size and estimated quantity:', hospitality: 'Enter your venue or business name, city and expected requirements:', corporate: 'Enter your organisation, city and expected requirements:', general: 'Enter your city and product question:', prices: 'Enter your city and the product or quantity you are interested in:' };
-    addMessage('bot', prompts[topic] || 'Enter your city and requirements:');
-    input.placeholder = 'Enter your details';
-    form.hidden = false;
-    input.focus();
-    scrollToLatest();
   });
 
   form.addEventListener('submit', event => {
     event.preventDefault();
-    const details = input.value.trim();
-    if (!details || !selectedTopic) return;
-    addMessage('user', details);
+    const question = input.value.trim();
+    if (!question) return;
+    addMessage('user', question);
     input.value = '';
-    form.hidden = true;
-    const text = 'Hello ELARIS Team,\n*Enquiry Type:* ' + selectedTopic + '\n*Enquiry details:* ' + details + '\nPlease share details.';
-    const bubble = addMessage('bot', 'Your enquiry is ready for +91 63534 72789. Continue to WhatsApp to review and send it.');
-    const encodedMessage = encodeURIComponent(text);
-    const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || !!(navigator.userAgentData && navigator.userAgentData.mobile);
-    const appLink = 'https://wa.me/' + ELARIS_WHATSAPP + '?text=' + encodedMessage;
-    const webLink = 'https://web.whatsapp.com/send?phone=' + ELARIS_WHATSAPP + '&text=' + encodedMessage;
-    const link = document.createElement('a');
-    link.className = 'elaris-chat-wa';
-    link.href = mobile ? appLink : webLink;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    link.textContent = mobile ? 'Open WhatsApp chat' : 'Open WhatsApp Web chat';
-    bubble.appendChild(link);
-    if (!mobile) {
-      bubble.appendChild(document.createElement('br'));
-      const app = document.createElement('a');
-      app.className = 'elaris-chat-wa';
-      app.href = appLink;
-      app.target = '_blank';
-      app.rel = 'noopener noreferrer';
-      app.textContent = 'Open WhatsApp app instead';
-      bubble.appendChild(app);
+
+    const normalized = question.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    if (/^(?:(?:hi+|hello|hey)(?: there| elaris| team)?|faqs?|help|menu|questions|show (?:faqs?|questions))$/.test(normalized)) {
+      showFaqs();
+      return;
     }
-    addChoices(bubble, [['restart', 'Start another enquiry']]);
-    scrollToLatest();
+    const faq = faqs.find(item => item.match.test(normalized));
+    if (faq) {
+      showAnswer(faq);
+    } else {
+      showFaqs('I can help with these questions. Pick one to see the answer.');
+    }
   });
+})();
+
+// Prompt visitors who have not already rated the website.
+(() => {
+  const popup = document.querySelector('#rating-popup');
+  if (!popup) return;
+  const state = popup.getAttribute('data-rating-state') || 'guest';
+  if (state === 'admin' || state === 'disabled') return;
+  const form = popup.querySelector('#rating-popup-form');
+  const note = popup.querySelector('.rating-popup-note');
+  const preview = document.documentElement.getAttribute('data-preview-router') === 'hash';
+  const sessionKey = 'elaris-website-rating-prompt-seen';
+  const draftKey = 'elaris-website-rating-draft';
+  const savedKey = 'elaris-website-rating-submitted';
+  let seen = false;
+  let previousFocus = null;
+  let promptTimer = null;
+  const get = key => { try { return sessionStorage.getItem(key); } catch { return null; } };
+  const set = (key, value) => { try { sessionStorage.setItem(key, value); } catch {} };
+  const remove = key => { try { sessionStorage.removeItem(key); } catch {} };
+  const hasSavedGuestRating = () => { try { return localStorage.getItem(savedKey) === '1'; } catch { return false; } };
+  const rememberGuestRating = () => { try { localStorage.setItem(savedKey, '1'); } catch {} };
+
+  function show() {
+    if (seen) return;
+    seen = true;
+    previousFocus = document.activeElement;
+    set(sessionKey, '1');
+    let draft = null;
+    try { draft = JSON.parse(get(draftKey) || 'null'); } catch {}
+    if (draft && ['1','2','3','4','5'].includes(draft.rating)) {
+      const star = form.querySelector('input[name="rating"][value="' + draft.rating + '"]');
+      if (star) star.checked = true;
+    }
+    popup.hidden = false;
+  }
+
+  function dismiss() {
+    seen = true;
+    set(sessionKey, '1');
+    const focusWasInside = popup.contains(document.activeElement);
+    popup.hidden = true;
+    if (focusWasInside && previousFocus && previousFocus.isConnected && typeof previousFocus.focus === 'function') {
+      previousFocus.focus();
+    }
+  }
+
+  popup.querySelectorAll('[data-rating-close]').forEach(button => button.addEventListener('click', dismiss));
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !popup.hidden) dismiss();
+  });
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const rating = form.querySelector('input[name="rating"]:checked');
+    if (!rating || !['1','2','3','4','5'].includes(rating.value)) {
+      event.preventDefault();
+      return;
+    }
+    set(draftKey, JSON.stringify({ rating: rating.value }));
+    if (preview) {
+      event.preventDefault();
+      note.textContent = 'Open the running website to save your rating.';
+      note.hidden = false;
+      return;
+    }
+    const submit = form.querySelector('button[type="submit"]');
+    submit.disabled = true;
+    try {
+      const response = await fetch('/website-rating/token', { credentials: 'same-origin', cache: 'no-store' });
+      const csrf = response.headers.get('X-ELARIS-CSRF');
+      if (!response.ok || !csrf) throw new Error('Rating session unavailable');
+      form.querySelector('input[name="csrf"]').value = csrf;
+      form.submit();
+    } catch {
+      note.textContent = 'We could not save your rating. Please try again.';
+      note.hidden = false;
+      submit.disabled = false;
+    }
+  });
+
+  if (!preview && location.hash === '#rating-thanks' && (state === 'rated-guest' || state === 'rated-user')) {
+    remove(draftKey);
+    if (state === 'rated-guest') rememberGuestRating();
+    popup.querySelector('[data-rating-content]').hidden = true;
+    popup.querySelector('[data-rating-thanks]').hidden = false;
+    popup.setAttribute('aria-labelledby', 'rating-popup-thanks-title');
+    popup.setAttribute('aria-describedby', 'rating-popup-thanks-copy');
+    show();
+    popup.querySelector('#rating-popup-thanks-title').focus();
+    if (window.history && window.history.replaceState) {
+      window.history.replaceState(null, '', location.pathname + (location.search || ''));
+    }
+  } else if (state === 'rated-guest' || state === 'rated-user' || (state === 'guest' && hasSavedGuestRating())) {
+    return;
+  } else if (!preview && location.hash === '#rate-website') {
+    show();
+  } else {
+    const schedulePrompt = () => {
+      const onAuthPage = /^\/(?:login|signup|auth)(?:\/|$)/.test(location.pathname)
+        || (preview && /(?:^|[?&#])page=(?:login|signup)(?:&|$)/.test(location.hash));
+      if (onAuthPage) {
+        window.clearTimeout(promptTimer);
+        promptTimer = null;
+      } else if (!seen && !get(sessionKey) && promptTimer === null) {
+        promptTimer = window.setTimeout(() => { promptTimer = null; show(); }, 8000);
+      }
+    };
+    schedulePrompt();
+    if (preview) window.addEventListener('hashchange', schedulePrompt);
+  }
 })();
 
 // Automatic, pausable slideshow; works when the preview changes pages too.
@@ -302,6 +392,62 @@ if (typeof window.matchMedia === 'function' &&
     if (!playing || document.hidden || !document.querySelector('.el-range-carousel')) return;
     current = (current + 1) % 3;
     render();
-  }, 5000);
+  }, 3000);
   render();
+})();
+
+// Homepage image carousel. Controls are delegated so the standalone preview
+// can recreate the homepage when visitors navigate back to it.
+(() => {
+  let current = 0;
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let playing = !reduceMotion;
+  let timer;
+
+  function render() {
+    const root = document.querySelector('.hero-media');
+    if (!root) return;
+    const slides = root.querySelectorAll('.hero-media-slide');
+    if (!slides.length) return;
+    current %= slides.length;
+    slides.forEach((slide, index) => {
+      const active = index === current;
+      slide.classList.toggle('is-active', active);
+      slide.setAttribute('aria-hidden', String(!active));
+    });
+    const controls = root.querySelector('.hero-media-controls');
+    const toggle = root.querySelector('[data-hero-action="toggle"]');
+    controls.querySelectorAll('[data-hero-slide]').forEach((dot, index) => {
+      dot.setAttribute('aria-current', String(index === current));
+    });
+    controls.hidden = false;
+    toggle.textContent = playing ? 'Pause' : 'Play';
+    toggle.setAttribute('aria-label', (playing ? 'Pause' : 'Play') + ' image slideshow');
+  }
+
+  function schedule() {
+    window.clearInterval(timer);
+    if (!playing) return;
+    timer = window.setInterval(() => {
+      if (document.hidden || !document.querySelector('.hero-media')) return;
+      current += 1;
+      render();
+    }, 5000);
+  }
+
+  document.addEventListener('click', event => {
+    const button = event.target.closest('[data-hero-slide], [data-hero-action="toggle"]');
+    if (!button || !button.closest('.hero-media')) return;
+    if (button.hasAttribute('data-hero-slide')) {
+      current = Number(button.getAttribute('data-hero-slide'));
+      playing = false;
+    } else {
+      playing = !playing;
+    }
+    render();
+    schedule();
+  });
+  window.addEventListener('hashchange', render);
+  render();
+  schedule();
 })();

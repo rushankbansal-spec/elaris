@@ -50,6 +50,16 @@ class FakeSupabase:
 
 
 class SupabaseProviderTests(unittest.TestCase):
+    def test_expired_code_is_rejected_when_supabase_returns_403(self):
+        provider = object.__new__(SupabaseEmailOTP)
+        provider.url, provider.key = URL, KEY
+        error = HTTPError(URL + '/auth/v1/verify', 403, 'Forbidden', {},
+                          io.BytesIO(b'{"error_code":"otp_expired"}'))
+        with patch('otp_provider.build_opener') as opener:
+            opener.return_value.open.side_effect = error
+            with self.assertRaises(OTPRejected):
+                provider.check('supabase.' + 'a' * 32, '123456', 'buyer@example.com', 'email')
+
     def test_validation_accepts_only_safe_project_url_and_public_key(self):
         self.assertEqual(validate_supabase_config(URL + '/', KEY), (URL, KEY))
         self.assertEqual(validate_supabase_config(URL, jwt('anon'))[0], URL)
