@@ -5,7 +5,7 @@ an email address and a one-time code. No website password or SMS sign-in is used
 Supabase Auth and Brevo can be used to deliver and verify those email codes.
 
 START ON WINDOWS
-1. Extract the whole ZIP to a normal folder.
+1. Install Node.js 18 or newer and Python 3.11 or newer, and extract the whole ZIP to a normal folder.
 2. Run INSTALL_REQUIREMENTS.bat if needed.
 3. Set up Supabase and the email templates as explained in SUPABASE_SETUP_GUIDE.txt.
 4. Run SETUP_OTP.bat, select option 4 and enter your Supabase Project URL and
@@ -13,6 +13,8 @@ START ON WINDOWS
 5. Run SETUP_ADMIN.bat if you do not already have an admin account. Enter the
    admin's name and email address; the admin uses a code sent to that address.
 6. Run START_ELARIS.bat and open http://127.0.0.1:8000/ on that computer.
+   The Windows launchers use the same local Python environment and .env.local
+   settings as npm run dev. See README.md for the alternative .env.local setup.
 
 UPDATE AN EXISTING INSTALLATION
 Before updating, stop the server and back up the entire instance folder.

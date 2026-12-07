@@ -5,7 +5,11 @@
   "description": "ELARIS website and local FastAPI backend",
   "scripts": {
     "dev": "node scripts/run.mjs dev",
+    "setup": "node scripts/run.mjs setup",
     "setup-admin": "node scripts/run.mjs setup-admin",
+    "setup-admin-mfa": "node scripts/run.mjs setup-admin-mfa",
+    "check-admin-mfa": "node scripts/run.mjs check-admin-mfa",
+    "backup": "node scripts/run.mjs backup",
     "test": "node scripts/run.mjs test"
   },
   "engines": { "node": ">=18" }
