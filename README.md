@@ -83,8 +83,24 @@ npm run setup-admin
 ```
 
 Customers and the admin sign in using email codes; they don't create a website
-password. After configuring SMTP, `.env.local` and the templates, test with an email
-you can access. Email delivery has not yet been verified with your project.
+password. Brevo recorded delivery of a sign-in email on 7 December 2026; verify
+delivery and sign-in again in the hosted environment.
+
+## Administrator authenticator
+
+The public admin dashboard requires both the email code and a code from an
+enrolled authenticator app. In a private terminal, using the administrator's
+database and Supabase settings, run `npm run setup-admin-mfa`. Enter the existing
+admin email and its email code; add the displayed setup key to an authenticator
+app, and enter the app's code. Never share the setup key or either code.
+
+This flow has automated tests using a simulated provider but must still be
+tested end-to-end with the real account. On the staging host set
+`ELARIS_PUBLIC_URL` and `ELARIS_ENABLE_ADMIN_MFA=1`, then test the full email
+code, authenticator code, dashboard, logout, expiry, and incorrect-code paths.
+When the flag is absent, public admin sessions are blocked. Run one application
+worker: pending MFA challenges are held in process memory and do not survive a
+restart. A lost authenticator needs a separately verified recovery procedure.
 
 ## Other commands
 
@@ -135,11 +151,9 @@ other. Test alert delivery with an owner-controlled test enquiry after setup.
 
 ## Important limits
 
-- Admin sign-in and existing admin sessions are disabled when a public HTTPS
-  origin is configured because the separate MFA factor is not implemented yet.
-  Do not publish the site as production-ready until a managed MFA integration
-  has been implemented and tested. This guard depends on the public-origin
-  setting and is not a substitute for MFA.
+- Public admin sign-in is blocked unless the MFA feature is enabled and the
+  server has verified both factors. Real provider enrollment, hosted testing,
+  recovery and independent security review are still required before launch.
 - The administrator dashboard shows seven-day totals for public page requests,
   404s, server errors and website ratings. Activity totals contain only the
   date and aggregate counts, include bots and repeat visits, and do not provide

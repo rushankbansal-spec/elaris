@@ -1,5 +1,6 @@
 fastapi==0.141.1
 uvicorn==0.52.0
 bcrypt==5.0.0
+supabase-auth==2.34.1
 # Keep the installer used by new virtual environments on a patched version.
 pip==26.3

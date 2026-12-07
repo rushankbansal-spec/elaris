@@ -19,10 +19,10 @@ ordered service.
 
 ## Before any public launch
 
-1. Implement and test a managed second factor for administrator sign-in.
-   Currently, configuring a public HTTPS origin blocks administrator sessions.
-   That is a safeguard, not an MFA implementation. The local administrator
-   dashboard remains available while no public origin is configured.
+1. Enroll the administrator's authenticator using `npm run setup-admin-mfa`,
+   then test the managed Supabase second factor end-to-end on staging. The
+   integration has simulated-provider tests but is not yet verified live.
+   Public admin sign-in remains blocked unless explicitly enabled after setup.
 2. Select a host, verify its current charges and limits, and choose a domain.
    Configure HTTPS, correct trusted-proxy/client-IP handling and monitoring.
 3. Configure the following environment values through the host's secret/settings
@@ -30,6 +30,7 @@ ordered service.
    - `ELARIS_PUBLIC_URL`: final HTTPS origin, for example
      `https://www.example.com`.
    - `ELARIS_DATA_DIR`: a private persistent mount, for example `/var/data`.
+   - `ELARIS_ENABLE_ADMIN_MFA=1` only after enrollment and staging verification.
    - `ELARIS_EMAIL_OTP_PROVIDER=supabase`, `SUPABASE_URL` and
      `SUPABASE_PUBLISHABLE_KEY`. Use a publishable/anon key, never a
      secret/service-role key in client-visible content.

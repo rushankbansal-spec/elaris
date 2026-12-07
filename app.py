@@ -25,8 +25,9 @@ from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, Red
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
-from otp_provider import OTPRejected, OTPUnavailable, configured_provider
+from otp_provider import OTPRejected, OTPUnavailable, SupabaseEmailOTP, configured_provider
 from automatic_backups import start_backup_worker
+from admin_mfa import AdminMFA, MFAError
 
 ROOT = Path(__file__).resolve().parent
 DATA_DIR = Path(os.environ.get("ELARIS_DATA_DIR", str(ROOT / "instance"))).resolve()
@@ -43,6 +44,7 @@ LOGIN_LIMIT = 5
 DUMMY_HASH = bcrypt.hashpw(b"not-a-real-password", bcrypt.gensalt(rounds=12))
 TEMPLATE_TOKEN = re.compile(r"\{\{([a-z_]+)\}\}")
 logger = logging.getLogger("elaris")
+admin_mfa = AdminMFA()
 WATER_PRODUCTS = {
     '200ml': {'size': '200 ml', 'case': '48 bottles', 'image': 'bottle-200ml-supplied.png',
               'intro': 'A compact size to consider for meetings, events and guest service.'},
@@ -271,6 +273,9 @@ def init_db():
             CREATE TABLE IF NOT EXISTS app_flags (name TEXT PRIMARY KEY);
         """)
         public_columns = {row['name'] for row in db.execute('PRAGMA table_info(public_enquiries)')}
+        session_columns = {row['name'] for row in db.execute('PRAGMA table_info(sessions)')}
+        if 'admin_mfa' not in session_columns:
+            db.execute('ALTER TABLE sessions ADD COLUMN admin_mfa INTEGER NOT NULL DEFAULT 0 CHECK(admin_mfa IN (0,1))')
         if 'status' not in public_columns:
             db.execute("ALTER TABLE public_enquiries ADD COLUMN status TEXT NOT NULL DEFAULT 'new' CHECK(status IN ('new', 'completed'))")
         if 'notification_status' not in public_columns:
@@ -325,19 +330,18 @@ def current_session(request: Request):
         return None
     with connect() as db:
         row = db.execute("""
-            SELECT s.token_hash,s.user_id,s.csrf,s.expires_at,u.name,u.email,u.phone,u.email_verified,u.role,
+            SELECT s.token_hash,s.user_id,s.csrf,s.expires_at,s.admin_mfa,u.name,u.email,u.phone,u.email_verified,u.role,
                    CASE WHEN u.password_hash IS NULL THEN 0 ELSE 1 END AS has_password
             FROM sessions s LEFT JOIN users u ON u.id=s.user_id
             WHERE s.token_hash=? AND s.expires_at>?
         """, (token_hash(token), int(time.time()))).fetchone()
-        # Email OTP alone is not MFA. Until a real second factor is integrated,
-        # never accept an administrator session on a configured public site.
-        if row and row['role'] == 'admin' and public_base_url():
+        # A public administrator session is valid only after a server-verified second factor.
+        if row and row['role'] == 'admin' and public_base_url() and (not admin_mfa_enabled() or not row['admin_mfa']):
             return None
         return dict(row) if row else None
 
 
-def new_session(response, user_id=None):
+def new_session(response, user_id=None, *, admin_mfa_verified=False):
     token = secrets.token_urlsafe(32)
     csrf = secrets.token_urlsafe(32)
     duration = SESSION_SECONDS if user_id is not None else ANON_SECONDS
@@ -345,8 +349,8 @@ def new_session(response, user_id=None):
     with connect() as db:
         db.execute("DELETE FROM sessions WHERE expires_at<=?", (now,))
         db.execute(
-            "INSERT INTO sessions(token_hash,user_id,csrf,expires_at) VALUES(?,?,?,?)",
-            (token_hash(token), user_id, csrf, now + duration),
+            "INSERT INTO sessions(token_hash,user_id,csrf,expires_at,admin_mfa) VALUES(?,?,?,?,?)",
+            (token_hash(token), user_id, csrf, now + duration, int(admin_mfa_verified)),
         )
     secure_cookie = bool(public_base_url()) or os.environ.get('ELARIS_SECURE_COOKIES', '').lower() in ('1', 'true', 'yes')
     response.set_cookie(COOKIE_NAME, token, max_age=duration, httponly=True, secure=secure_cookie, samesite="strict", path="/")
@@ -355,6 +359,7 @@ def new_session(response, user_id=None):
 
 def delete_session(session):
     if session:
+        admin_mfa.discard(session['token_hash'])
         with connect() as db:
             db.execute("DELETE FROM sessions WHERE token_hash=?", (session["token_hash"],))
 
@@ -370,6 +375,10 @@ def public_base_url():
         return "https://" + parsed.netloc.lower()
     except ValueError:
         return ""
+
+
+def admin_mfa_enabled():
+    return os.environ.get('ELARIS_ENABLE_ADMIN_MFA', '').strip().lower() in ('1', 'true', 'yes')
 
 
 ENQUIRY_PAGE_PATHS = {'contact': '/contact', 'partner': '/partner', 'bulk_supply': '/bulk-supply'}
@@ -1438,7 +1447,17 @@ async def otp_check(request: Request):
         db.execute("UPDATE otp_challenges SET state='checking', attempts=attempts+1 WHERE id=?", (challenge_id,))
     try:
         provider = otp_provider(challenge['channel'])
-        approved = await run_in_threadpool(provider.check, challenge['verification_sid'], code, challenge['destination'], challenge['channel'])
+        with connect() as db:
+            admin = db.execute("SELECT id FROM users WHERE email=? AND role='admin'", (challenge['destination'],)).fetchone() if public_base_url() and challenge['purpose'] == 'login' else None
+        mfa_started = bool(admin and admin_mfa_enabled() and isinstance(provider, SupabaseEmailOTP))
+        if mfa_started:
+            try:
+                approved = await run_in_threadpool(admin_mfa.begin, session['token_hash'], admin['id'],
+                                                   challenge['destination'], code, provider.url, provider.key)
+            except MFAError:
+                approved = False
+        else:
+            approved = await run_in_threadpool(provider.check, challenge['verification_sid'], code, challenge['destination'], challenge['channel'])
     except OTPRejected:
         approved = False
     except OTPUnavailable:
@@ -1461,6 +1480,7 @@ async def otp_check(request: Request):
             WHERE c.id=? AND c.session_hash=? AND c.state='checking' AND c.expires_at>? AND s.expires_at>?""",
             (challenge_id, session['token_hash'], int(time.time()), int(time.time()))).fetchone()
         if not current:
+            admin_mfa.discard(session['token_hash'])
             return PlainTextResponse('This code has expired or was already used. Start again.', status_code=400)
         db.execute("UPDATE otp_challenges SET state='used' WHERE id=?", (challenge_id,))
         column = 'email' if challenge['channel'] == 'email' else 'phone'
@@ -1478,6 +1498,8 @@ async def otp_check(request: Request):
                     db.execute('UPDATE users SET email=?, email_verified=1 WHERE id=?', (challenge['destination'], session['user_id']))
                     user_id = session['user_id']
         elif existing and existing['role'] == 'admin' and public_base_url():
+            if mfa_started and existing['id'] == admin['id']:
+                return RedirectResponse('/auth/admin/mfa', status_code=303)
             result_error = 'Admin sign-in is unavailable until multi-factor authentication is configured.'
         elif existing:
             user_id = existing['id']
@@ -1496,6 +1518,49 @@ async def otp_check(request: Request):
     delete_session(session)
     response = RedirectResponse(next_path or '/dashboard', status_code=303)
     new_session(response, user_id)
+    return response
+
+
+def admin_mfa_page(session, message='', status=200):
+    return HTMLResponse(render('admin_mfa', session, csrf=field(session['csrf']), error=notice(message)), status_code=status)
+
+
+@app.get('/auth/admin/mfa', response_class=HTMLResponse)
+def admin_mfa_form(request: Request):
+    session = current_session(request)
+    if not admin_mfa_enabled() or not public_base_url() or not session or session.get('user_id') or not admin_mfa.exists(session['token_hash']):
+        return RedirectResponse('/login', status_code=303)
+    return admin_mfa_page(session)
+
+
+@app.post('/auth/admin/mfa')
+async def admin_mfa_submit(request: Request):
+    session = current_session(request)
+    try:
+        values = await form_values(request)
+    except ValueError:
+        return PlainTextResponse('Invalid form.', status_code=400)
+    if not admin_mfa_enabled() or not public_base_url() or not session or session.get('user_id') or not csrf_valid(request, session, values):
+        return PlainTextResponse('The form expired. Start again.', status_code=403)
+    code = values.get('code', '').strip()
+    if not re.fullmatch(r'[0-9]{6}', code):
+        return admin_mfa_page(session, 'Enter the six-digit code from your authenticator.', 400)
+    try:
+        provider = otp_provider('email')
+        if not isinstance(provider, SupabaseEmailOTP):
+            raise MFAError('Provider unavailable')
+        user_id, verified_email = await run_in_threadpool(admin_mfa.verify, session['token_hash'], code, provider.url)
+    except (MFAError, OTPUnavailable):
+        if not admin_mfa.exists(session['token_hash']):
+            return PlainTextResponse('Verification expired. Please sign in again.', status_code=400)
+        return admin_mfa_page(session, 'That code could not be verified. Please try again.', 400)
+    with connect() as db:
+        admin = db.execute("SELECT id FROM users WHERE id=? AND email=? AND role='admin'", (user_id, verified_email)).fetchone()
+    if not admin:
+        return PlainTextResponse('Sign-in is unavailable. Please start again.', status_code=403)
+    delete_session(session)
+    response = RedirectResponse('/dashboard', status_code=303)
+    new_session(response, user_id, admin_mfa_verified=True)
     return response
 
 

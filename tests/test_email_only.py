@@ -243,13 +243,13 @@ class EmailOnlyTests(unittest.TestCase):
             db.execute("INSERT INTO users(name,email,role,created_at) VALUES('Buyer','old@example.com','customer',0)")
             uid=db.execute('SELECT id FROM users').fetchone()[0]
             db.execute("INSERT INTO enquiries(customer_id,subject,message,status,created_at) VALUES(?, 'Keep','Important','new',0)",(uid,))
-            db.execute("INSERT INTO sessions VALUES('legacy',?, 'csrf', 9999999999)",(uid,))
+            db.execute("INSERT INTO sessions(token_hash,user_id,csrf,expires_at) VALUES('legacy',?, 'csrf', 9999999999)",(uid,))
             db.execute("DELETE FROM app_flags WHERE name='email_only_v1'")
         site.init_db()
         with site.connect() as db:
             self.assertEqual(db.execute("SELECT COUNT(*) FROM sessions WHERE token_hash='legacy'").fetchone()[0],0)
             self.assertEqual(db.execute("SELECT message FROM enquiries").fetchone()[0],'Important')
-            db.execute("INSERT INTO sessions VALUES('newsession',?, 'csrf',9999999999)",(uid,))
+            db.execute("INSERT INTO sessions(token_hash,user_id,csrf,expires_at) VALUES('newsession',?, 'csrf',9999999999)",(uid,))
         site.init_db()
         with site.connect() as db:self.assertEqual(db.execute("SELECT COUNT(*) FROM sessions WHERE token_hash='newsession'").fetchone()[0],1)
 
