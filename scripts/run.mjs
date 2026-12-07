@@ -42,7 +42,7 @@ const requirements = command === 'test' ? 'requirements-test.txt' : 'requirement
 const marker = join(venv, `.elaris-${command === 'test' ? 'test-' : ''}requirements.sha256`);
 const digest = createHash('sha256').update(readFileSync(join(root, 'requirements.txt')))
   .update(command === 'test' ? readFileSync(join(root, requirements)) : '').digest('hex');
-const imports = command === 'test' ? 'import fastapi, uvicorn, bcrypt, httpx' : 'import fastapi, uvicorn, bcrypt';
+const imports = command === 'test' ? 'import fastapi, uvicorn, bcrypt, httpx, supabase_auth' : 'import fastapi, uvicorn, bcrypt, supabase_auth';
 const check = spawnSync(python, ['-c', imports], { stdio: 'ignore', cwd: root });
 if (!existsSync(marker) || readFileSync(marker, 'utf8').trim() !== digest || check.status !== 0) {
   console.log(`Installing Python dependencies from ${requirements} ...`);
